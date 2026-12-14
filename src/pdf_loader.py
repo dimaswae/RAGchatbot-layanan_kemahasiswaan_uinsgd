@@ -31,14 +31,18 @@ def load_pdf(path: Path) -> dict:
     path = Path(path)
     document_metadata = build_metadata(path, page=1)
     pages = []
+    current_section = ""
     with pymupdf.open(path) as doc:
         for page_number, page in enumerate(doc, start=1):
             raw = page.get_text("text", sort=True)
+            page_section = detect_section(raw)
+            if page_section:
+                current_section = page_section
             pages.append(
                 {
                     "page": page_number,
                     "text": clean_text(raw),
-                    "section": detect_section(raw),
+                    "section": current_section,
                     "scanned": is_scanned_page(page),
                 }
             )

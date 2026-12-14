@@ -125,3 +125,31 @@ def test_dry_run_writes_nothing(tmp_path: Path) -> None:
     assert result.returncode == 0, result.stderr
     assert not output.exists()
 
+
+def test_dateless_filename_yields_unknown_year(tmp_path: Path) -> None:
+    raw = tmp_path / "raw" / "akademik"
+    _make_pdf(raw / "D500 - Pedoman Akademik.pdf", ["isi"])
+    output = tmp_path / "out"
+
+    result = _run_cli(raw, output)
+
+    assert result.returncode == 0, result.stderr
+    records = _read_chunks(output)
+    assert records
+    assert {record["year"] for record in records} == {"unknown"}
+
+
+def test_section_rolls_forward_across_pages(tmp_path: Path) -> None:
+    raw = tmp_path / "raw" / "akademik"
+    _make_pdf(raw / "D010 - Buku 2024.pdf", ["BAB II", "isi tanpa judul"])
+    output = tmp_path / "out"
+
+    result = _run_cli(raw, output)
+
+    assert result.returncode == 0, result.stderr
+    records = _read_chunks(output)
+    page_two = [record for record in records if record["page"] == 2]
+    assert page_two
+    assert all("BAB II" in record["section"] for record in page_two)
+    assert all(value is not None for record in records for value in record.values())
+
