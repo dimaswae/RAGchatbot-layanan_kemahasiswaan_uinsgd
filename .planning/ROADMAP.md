@@ -39,7 +39,7 @@
 
 Plans:
 - [ ] 02-01-PLAN.md — End-to-end ingestion tracer: storage settings, PyMuPDF per-page loader, metadata, cleaning, chunking, JSONL CLI output
-- [ ] 02-02-PLAN.md — Bahasa Indonesia preprocessing and per-page chunking hardening with unit tests
+- [ ] 02-02-PLAN.md — Bahasa Indonesia preprocessing, per-page chunking, and layout-artifact hardening with unit tests
 - [ ] 02-03-PLAN.md — Repo hygiene: gitignore for PDFs/artifacts, .env.example storage vars, README ingestion instructions
 
 ### Phase 3: Vector Database
