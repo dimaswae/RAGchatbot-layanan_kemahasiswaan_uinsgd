@@ -26,6 +26,38 @@ def is_scanned_page(page) -> bool:
     )
 
 
+def page_tables_markdown(page) -> str:
+    """Return each detected table as Markdown joined by blank lines, else `""`."""
+    try:
+        tables = page.find_tables().tables
+        return "\n\n".join(table.to_markdown() for table in tables)
+    except Exception:  # noqa: BLE001 - table detection must never break extraction
+        return ""
+
+
+def suppress_running_lines(pages: list[dict]) -> list[dict]:
+    """Drop lines repeated on more than half of the pages (at least two)."""
+    counts: dict[str, int] = {}
+    for page in pages:
+        for line in page["text"].splitlines():
+            stripped = line.strip()
+            if stripped:
+                counts[stripped] = counts.get(stripped, 0) + 1
+
+    repeated = {
+        line for line, count in counts.items() if count >= 2 and count > len(pages) / 2
+    }
+    return [
+        {
+            **page,
+            "text": "\n".join(
+                line for line in page["text"].splitlines() if line.strip() not in repeated
+            ),
+        }
+        for page in pages
+    ]
+
+
 def load_pdf(path: Path) -> dict:
     """Open `path` read-only and return document metadata plus per-page records."""
     path = Path(path)
@@ -38,14 +70,19 @@ def load_pdf(path: Path) -> dict:
             page_section = detect_section(raw)
             if page_section:
                 current_section = page_section
+            text = clean_text(raw)
+            markdown = page_tables_markdown(page)
+            if markdown:
+                text = f"{text}\n\n{markdown}"
             pages.append(
                 {
                     "page": page_number,
-                    "text": clean_text(raw),
+                    "text": text,
                     "section": current_section,
                     "scanned": is_scanned_page(page),
                 }
             )
+    pages = suppress_running_lines(pages)
     document = {key: document_metadata[key] for key in _DOCUMENT_KEYS}
     document["pages"] = pages
     document["scanned_pages"] = [page["page"] for page in pages if page["scanned"]]
