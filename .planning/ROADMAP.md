@@ -4,7 +4,7 @@
 
 ## Phases
 
-- [ ] **Phase 1: Project Setup** — Modular directory structure, Python venv, pinned active dependencies, `.env` configuration, and Gemini API connectivity verification.
+- [x] **Phase 1: Project Setup** — Modular directory structure, Python venv, pinned active dependencies, `.env` configuration, and Gemini API connectivity verification. (completed 2026-12-13)
 - [ ] **Phase 2: Knowledge Base Processing** — PyMuPDF per-page PDF extraction, scanned PDF detection, text cleaning, Bahasa Indonesia-aware chunking, and metadata preservation.
 - [ ] **Phase 3: Vector Database** — Google Generative AI embeddings, persistent cosine-space ChromaDB, deduplication/update by source, and standalone build/update/inspect CLI scripts.
 - [ ] **Phase 4: RAG Pipeline** — Query embedding, Top-K retrieval, empirically calibrated fallback threshold, grounded Bahasa Indonesia prompt, source citation extraction, and session memory.
@@ -30,11 +30,17 @@
 **Goal:** Build a resilient PDF ingestion and chunking pipeline that extracts per-page text, flags scanned PDFs, cleans formatting artifacts, and produces metadata-rich chunks.  
 **Depends on:** Phase 1  
 **Requirements:** KB-01, KB-02, KB-03, KB-04  
+**Plans:** 3 plans
 **Success Criteria** (what must be TRUE):
 1. `src/pdf_loader.py` extracts text page-by-page (1-indexed) using `pymupdf` without modifying `data/raw/` and logs/isolates any failing PDF without crashing.
 2. Scanned/image-only pages (`len(text) < 30` with images) are explicitly flagged for OCR rather than silently dropped.
 3. `src/preprocessing.py` and `src/chunking.py` clean artifacts, de-hyphenate line wraps, and split per document via `RecursiveCharacterTextSplitter` (configurable `1000` / `150`).
 4. Every chunk carries accurate `document_id`, `source`, `category`, `year` (or `"unknown"`), `page`, and `section` metadata, verified by unit tests.
+
+Plans:
+- [ ] 02-01-PLAN.md — End-to-end ingestion tracer: storage settings, PyMuPDF per-page loader, metadata, cleaning, chunking, JSONL CLI output
+- [ ] 02-02-PLAN.md — Bahasa Indonesia preprocessing and per-page chunking hardening with unit tests
+- [ ] 02-03-PLAN.md — Repo hygiene: gitignore for PDFs/artifacts, .env.example storage vars, README ingestion instructions
 
 ### Phase 3: Vector Database
 **Goal:** Store document embeddings in persistent cosine-space ChromaDB with idempotent deduplication and standalone CLI management scripts decoupled from the UI.  
@@ -90,8 +96,8 @@
 
 | Phase | Plans Complete | Status | Completed |
 |---|---|---|---|
-| 1. Project Setup | 0/? | Not started | - |
-| 2. Knowledge Base Processing | 0/? | Not started | - |
+| 1. Project Setup | 1/1 | Complete    | 2026-12-13 |
+| 2. Knowledge Base Processing | 0/3 | Planned | - |
 | 3. Vector Database | 0/? | Not started | - |
 | 4. RAG Pipeline | 0/? | Not started | - |
 | 5. User Interface | 0/? | Not started | - |
