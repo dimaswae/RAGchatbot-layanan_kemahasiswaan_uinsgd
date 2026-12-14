@@ -82,3 +82,46 @@ def test_ingest_single_document_end_to_end(tmp_path: Path) -> None:
     assert report["chunk_count"] == len(records)
 
     assert {p.name: p.read_bytes() for p in raw.iterdir()} == before
+
+
+def test_corrupt_files_are_isolated(tmp_path: Path) -> None:
+    raw = tmp_path / "raw" / "akademik"
+    valid = _make_pdf(raw / "D001 - Valid 2025.pdf", ["isi valid"])
+    (raw / "rusak.pdf").write_bytes(b"")
+    (raw / "bukan-pdf.pdf").write_bytes(b"not a pdf")
+    before = {p.name: p.read_bytes() for p in raw.iterdir()}
+    output = tmp_path / "out"
+
+    result = _run_cli(raw, output)
+
+    assert result.returncode == 0, result.stderr
+    report = json.loads((output / "ingestion_report.json").read_text(encoding="utf-8"))
+    failed_sources = {failure["source"] for failure in report["failures"]}
+    assert {"rusak.pdf", "bukan-pdf.pdf"} <= failed_sources
+    assert report["documents_processed"] == 1
+    records = _read_chunks(output)
+    assert records and all(record["source"] == valid.name for record in records)
+    assert {p.name: p.read_bytes() for p in raw.iterdir()} == before
+
+
+def test_empty_source_directory_returns_nonzero(tmp_path: Path) -> None:
+    raw = tmp_path / "raw"
+    raw.mkdir()
+
+    result = _run_cli(raw, tmp_path / "out")
+
+    assert result.returncode == 1
+    assert "no PDFs found" in (result.stderr + result.stdout)
+    assert (result.stderr + result.stdout).isascii()
+
+
+def test_dry_run_writes_nothing(tmp_path: Path) -> None:
+    raw = tmp_path / "raw"
+    _make_pdf(raw / "D001 - Valid 2025.pdf", ["isi valid"])
+    output = tmp_path / "out"
+
+    result = _run_cli(raw, output, "--dry-run")
+
+    assert result.returncode == 0, result.stderr
+    assert not output.exists()
+

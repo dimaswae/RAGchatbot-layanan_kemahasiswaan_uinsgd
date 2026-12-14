@@ -38,11 +38,16 @@ def main() -> int:
 
     records: list[dict] = []
     failures: list[dict] = []
+    scanned_pages: list[dict] = []
     processed = 0
     for path in pdfs:
         try:
             document = load_pdf(path)
             records.extend(chunk_document(document, settings.chunk_size, settings.chunk_overlap))
+            scanned_pages.extend(
+                {"source": document["source"], "page": page}
+                for page in document["scanned_pages"]
+            )
             processed += 1
         except Exception as exc:  # noqa: BLE001 - isolate each untrusted file
             failures.append({"source": path.name, "error": str(exc)})
@@ -63,6 +68,7 @@ def main() -> int:
         "documents_failed": len(failures),
         "chunk_count": len(records),
         "failures": failures,
+        "scanned_pages": scanned_pages,
     }
     (output_dir / "ingestion_report.json").write_text(
         json.dumps(report, indent=2), encoding="utf-8"
