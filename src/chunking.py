@@ -21,10 +21,12 @@ def chunk_page(
         chunk_size=chunk_size,
         chunk_overlap=chunk_overlap,
         separators=CHUNK_SEPARATORS,
+        keep_separator=True,
+        length_function=len,
     )
     return [
-        {**base_metadata, "chunk_index": start_index + i}
-        for i, _ in enumerate(splitter.split_text(text))
+        {**base_metadata, "text": piece, "chunk_index": start_index + i}
+        for i, piece in enumerate(splitter.split_text(text))
     ]
 
 
