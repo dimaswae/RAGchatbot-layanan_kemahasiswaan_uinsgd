@@ -1,0 +1,27 @@
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Virtual environments
+.venv/
+venv/
+
+# Python caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Generated data & vectorstore
+vectorstore/*
+!vectorstore/.gitkeep
+data/processed/extracted_documents/*
+!data/processed/extracted_documents/.gitkeep
+data/raw/*/*
+!data/raw/*/.gitkeep
+data/processed/chunks/*
+!data/processed/chunks/.gitkeep
+data/processed/ingestion_report.json
+data/chroma_db/*
+!data/chroma_db/.gitkeep
