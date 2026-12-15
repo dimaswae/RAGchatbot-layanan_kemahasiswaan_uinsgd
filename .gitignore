@@ -25,3 +25,6 @@ data/processed/chunks/*
 data/processed/ingestion_report.json
 data/chroma_db/*
 !data/chroma_db/.gitkeep
+
+# GSD planning artifacts (project-internal, not source code)
+.planning/
