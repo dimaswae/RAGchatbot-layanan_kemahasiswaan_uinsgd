@@ -1,91 +1,144 @@
 # UIN Student Assistant
+## Asisten Informasi Akademik & Kemahasiswaan Berbasis RAG
 
-RAG Chatbot Layanan Akademik & Kemahasiswaan UIN Sunan Gunung Djati Bandung.
+[![Streamlit App](https://static.streamlit.io/badges/streamlit-badge-dark.svg)](http://localhost:8501)
 
-## Directory Structure
+---
 
-```text
-├── app.py                     # Streamlit entry-point (placeholder until Phase 5)
-├── config/                    # Environment-backed configuration (settings.py)
-├── data/
-│   ├── raw/                   # Source PDFs (akademik, kemahasiswaan, beasiswa, administrasi)
-│   ├── processed/             # Extracted & cleaned document artifacts
-│   └── evaluation/            # Ground-truth evaluation datasets
-├── vectorstore/               # Local ChromaDB persistence
-├── src/                       # Core RAG pipeline modules (Phases 2-4)
-├── evaluation/results/        # Evaluation outputs (Phase 6)
-├── scripts/                   # CLI utilities & setup verification
-├── tests/                     # Pytest suite
-├── .env.example               # Environment variable template
-└── requirements.txt           # Pinned active dependencies
-```
+### 🤖 Chatbot RAG untuk Mahasiswa UIN
 
-## Setup
+**UIN Student Assistant** adalah chatbot conversational berbasis Retrieval-Augmented Generation (RANG) yang dirancang membantu mahasiswa Aktif UIN Sunan Gunung Djati Bandung menemukan informasi akademik dan kemahasiswaan dari dokumen PDF resmi kampus. rather than manually browsing 30+ PDF terdistribusi, mahasiswa cukup mengajukan pertanyaan dalam Bahasa Indonesia dan menerima jawaban yang di grounding dengan sitasi dokumen dan nomor halaman yang spesifik.
 
-1. Create a Python 3.11–3.13 virtual environment and install dependencies:
+---
 
-```powershell
+### ✨ Fitur Utama
+
+| Fitur | Deskripsi |
+|-------|-----------|
+| **💬 Antarmuka Chat Streamlit** | Antarmuka modern dengan header "UIN Student Assistant", area chat, input pesan, dan tombol "New Chat" |
+| **📚 Pengetahuan dari PDF** | 32+ PDF resmi covering akademik, kemahasiswaan, beasiswa, dan administrasi |
+| **🔍 Retrieval Semantik** | Pencarian Top-K (default K=4) dengan similarity score dan threshold kalibrasi |
+| **📄 Sitasi Otomatis** | Setiap jawban mencantumkan nama dokumen dan nomor halaman yang sebenarnya digunakan |
+| **⚠️ Fallback Terintegrasi** | Jawaban honesto ketika evidence tidak cukup, dengan penutup domain yang jelas |
+| **💾 Memori Sesi** | Riwayat chat tersimpan per sesi, bisa direset dengan tombol New Chat |
+| **🌐 Bahasa Indonesia** | Sistem prompt ketat untuk domain kampus, penolakan domain, dan penanganan kasus ambiguous |
+
+---
+
+### 🚀 Quick Start
+
+```bash
+# 1. Buat virtual environment
 python -m venv .venv
-.venv\Scripts\python.exe -m pip install --upgrade pip
-.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\activate
+
+# 2. Install dependensi
+pip install --upgrade pip
+pip install -r requirements.txt
+
+# 3. Konfigurasi environment
+copy .env.example .env
+# Isi GOOGLE_API_KEY di file .env
+
+# 4. Bangun knowledge base
+.\.venv\Scripts\python.exe scripts\build_knowledge_base.py
+
+# 5. Jalankan app Streamlit
+.\.venv\Scripts\streamlit run app.py
 ```
 
-2. Configure environment variables:
+Aplikasi akan tersedia di `http://localhost:8501`.
 
-```powershell
-Copy-Item .env.example .env
-# Edit .env and set your real GOOGLE_API_KEY
+---
+
+### 📁 Struktur Direktori
+
+```
+├── app.py                      # Entry-point Streamlit
+├── config/                     # Konfigurasi environment-backed (settings.py)
+├── data/
+│   ├── raw/                    # PDF asli (akademik, kemahasiswaan, beasiswa, administrasi)
+│   ├── processed/              # Dokumen hasil ekstraksi & pembersihan
+│   └── evaluation/             # Dataset evaluasi Phase 6
+├── vectorstore/                # Persistent ChromaDB (Cosine similarity)
+├── src/                        # Modul pipeline RAG (Phases 2-4)
+│   ├── embeddings.py
+│   ├── retriever.py
+│   ├── chatbot.py
+│   ├── prompts.py
+│   └── response_handler.py
+├── evaluation/
+│   ├── questions.json          # 40-50 soal ground-truth (Phase 6)
+│   ├── ground_truth.json     # Answer keys dengan document references
+│   ├── evaluator.py          # Logika eksperimen A (LLM Only) vs B (LLM + RAG)
+│   └── results/                # Output CSV/JSON comparative metrics
+├── scripts/                    # CLI utilities (setup, ingestion, verification)
+├── tests/                      # Pytest suite
+├── .env.example                # Template variabel environment
+└── requirements.txt            # Pinned active dependencies
 ```
 
-## Knowledge Base Ingestion
+---
 
-Place the official source PDFs under the category folders before running ingestion:
+### 🛠 Teknologi Stack
 
-```text
-data/raw/akademik/         data/raw/beasiswa/
-data/raw/kemahasiswaan/    data/raw/administrasi/
+| Layer | Technology |
+|-------|-----------|
+| **LLM** | Google Gemini via `langchain-google-genai` (`gemini-3.5-flash-lite`) |
+| **Embeddings** | `gemini-embedding-001` dengan `task_type="RETRIEVAL_DOCUMENT"` / `"RETRIEVAL_QUERY"` |
+| **Vector DB** | ChromaDB persistent, `hnsw:space="cosine"` |
+| **Framework** | LangChain, PyMuPDF (`pymupdf`), Streamlit >= 1.68.0 |
+| **Text Processing** | `langchain-text-splitters` (RecursiveCharacterTextSplitter, 1000/150) |
+| **Environment** | `python-dotenv`, `.env` (gitignored), `.env.example` |
+
+**Avoid:** `text-embedding-004`, `gemini-2.5-flash`, `google-generativeai`, `langchain_community.vectorstores.Chroma` (deprecated).
+
+---
+
+### 📊 Evaluasi (Phase 6)
+
+Proyek ini mencakup evaluasi komparatif antara **Experiment A (LLM Only)** vs **Experiment B (LLM + RAG)** across 5 metrics:
+
+- **Answer Relevance** — relevance pertanyaan terhadap jawaban
+- **Faithfulness** — seberapa kuantum jawaban grounded pada konteks
+- **Context Precision** — presisi chunk retrieved yang relevan
+- **Context Recall** — recall seberapa banyak relevant chunk ditemukan
+- **Response Time** — waktu respons dari generate jawaban
+
+Hasil evaluasi disimpan ke `evaluation/results/` dengan CSV/JSON dan chart perbandingannya.
+
+---
+
+### 📦 Dependencies (Pinned)
+
+```
+langchain-google-genai>=4.6.0
+langchain-chroma>=1.2.0
+chromadb>=1.5.9
+langchain-text-splitters>=1.2.0
+pymupdf>=2.2.0
+streamlit>=1.68.0
+python-dotenv>=1.2.4
 ```
 
-Originals are never modified — ingestion only reads them. Generated output is written to
-`data/processed/chunks/chunks.jsonl` (UTF-8 chunk records) and
-`data/processed/ingestion_report.json` (document/chunk counts, failures, scanned pages).
-Scanned or image-only pages are listed under `scanned_pages` in the report rather than dropped.
+---
 
-Run ingestion (offline, no API key needed):
+### 📜 Lisensi
 
-```powershell
-.venv\Scripts\python.exe scripts\ingest_documents.py
-```
+Proyek ini dibuat untuk keperluan akademik dan layanan mahasiswa UIN Sunan Gunung Djati Bandung.
 
-Useful flags:
+---
 
-```powershell
-# List discovered PDFs without writing anything
-.venv\Scripts\python.exe scripts\ingest_documents.py --dry-run
+### 👨‍💻 Tim Pengembang
 
-# Override the default directories
-.venv\Scripts\python.exe scripts\ingest_documents.py --source-dir data\raw --output-dir data\processed
-```
+- **3 anggota**, UAS Data Science Big Project
 
-Embedding and ChromaDB indexing are not part of this phase; they consume these chunk
-records later.
+---
 
-## Verification
+### 📞 Kontak
 
-Run offline verification (Python version, directories, settings, package imports):
+Untuk pertanyaan atau kontribusi, hubungi tim pengembangan proyek atau buat issues di repository GitHub.
 
-```powershell
-.venv\Scripts\python.exe scripts\verify_setup.py --offline
-```
+---
 
-Run live verification (also validates `GOOGLE_API_KEY` and initializes Gemini LLM & Embeddings):
-
-```powershell
-.venv\Scripts\python.exe scripts\verify_setup.py
-```
-
-Run unit tests:
-
-```powershell
-.venv\Scripts\pytest.exe tests\test_settings.py -v
-```
+**⚡ Built with Python, Streamlit, and Google Gemini — RAG-first architecture, never fine-tuned LLM.**
