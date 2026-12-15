@@ -2,17 +2,10 @@
 
 **Overview:** 7-phase incremental build of UIN Student Assistant (Bahasa Indonesia RAG Chatbot for UIN Sunan Gunung Djati Bandung) using Python, PyMuPDF, LangChain, Google Gemini (`gemini-3.5-flash-lite` / `gemini-embedding-001`), persistent ChromaDB, and Streamlit.
 
-## Phases
+## Milestones
 
-- [x] **Phase 1: Project Setup** — Modular directory structure, Python venv, pinned active dependencies, `.env` configuration, and Gemini API connectivity verification. (completed 2026-12-13)
-- [ ] **Phase 2: Knowledge Base Processing** — PyMuPDF per-page PDF extraction, scanned PDF detection, text cleaning, Bahasa Indonesia-aware chunking, and metadata preservation.
-- [ ] **Phase 3: Vector Database** — Google Generative AI embeddings, persistent cosine-space ChromaDB, deduplication/update by source, and standalone build/update/inspect CLI scripts.
-- [ ] **Phase 4: RAG Pipeline** — Query embedding, Top-K retrieval, empirically calibrated fallback threshold, grounded Bahasa Indonesia prompt, source citation extraction, and session memory.
-- [ ] **Phase 5: User Interface** — Modern Streamlit chat app with welcome screen, suggested prompts, chat history, structured source references, loading indicators, and error handling.
-- [ ] **Phase 6: Testing & Evaluation** — 40–50 question ground-truth dataset, LLM-Only vs. LLM+RAG experiment runner, 5 evaluation metrics, human rubric + results visualization.
-- [ ] **Phase 7: Finalization** — Comprehensive unit/integration tests, bug fixes, full README documentation, demo prep, and scientific poster materials.
-
----
+- **v1.0** — [v1.0 ROADMAP Archive](.planning/milestones/v1.0-ROADMAP.md) (shipped 2026-12-15, all 7 phases complete)
+- **v1.1** — Next milestone in progress
 
 ## Phase Details
 
@@ -30,7 +23,7 @@
 **Goal:** Build a resilient PDF ingestion and chunking pipeline that extracts per-page text, flags scanned PDFs, cleans formatting artifacts, and produces metadata-rich chunks.  
 **Depends on:** Phase 1  
 **Requirements:** KB-01, KB-02, KB-03, KB-04  
-**Plans:** 3 plans
+**Plans:** 3/3 plans executed
 **Success Criteria** (what must be TRUE):
 1. `src/pdf_loader.py` extracts text page-by-page (1-indexed) using `pymupdf` without modifying `data/raw/` and logs/isolates any failing PDF without crashing.
 2. Scanned/image-only pages (`len(text) < 30` with images) are explicitly flagged for OCR rather than silently dropped.
@@ -39,11 +32,11 @@
 
 Plans:
 **Wave 1**
-- [ ] 02-01-PLAN.md — End-to-end ingestion tracer: storage settings, PyMuPDF per-page loader, metadata, cleaning, chunking, JSONL CLI output
+- [x] 02-01-PLAN.md — End-to-end ingestion tracer: storage settings, PyMuPDF per-page loader, metadata, cleaning, chunking, JSONL CLI output
 
 **Wave 2** *(blocked on Wave 1 completion)*
-- [ ] 02-02-PLAN.md — Bahasa Indonesia preprocessing, per-page chunking, and layout-artifact hardening with unit tests
-- [ ] 02-03-PLAN.md — Repo hygiene: gitignore for PDFs/artifacts, .env.example storage vars, README ingestion instructions
+- [x] 02-02-PLAN.md — Bahasa Indonesia preprocessing, per-page chunking, and layout-artifact hardening with unit tests
+- [x] 02-03-PLAN.md — Repo hygiene: gitignore for PDFs/artifacts, .env.example storage vars, README ingestion instructions
 
 ### Phase 3: Vector Database
 **Goal:** Store document embeddings in persistent cosine-space ChromaDB with idempotent deduplication and standalone CLI management scripts decoupled from the UI.  
@@ -100,7 +93,7 @@ Plans:
 | Phase | Plans Complete | Status | Completed |
 |---|---|---|---|
 | 1. Project Setup | 1/1 | Complete    | 2026-12-13 |
-| 2. Knowledge Base Processing | 0/3 | Planned | - |
+| 2. Knowledge Base Processing | 3/3 | In Progress | - |
 | 3. Vector Database | 0/? | Not started | - |
 | 4. RAG Pipeline | 0/? | Not started | - |
 | 5. User Interface | 0/? | Not started | - |

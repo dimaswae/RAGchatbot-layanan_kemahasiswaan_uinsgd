@@ -21,7 +21,9 @@ The project's primary value is not wrapping Gemini as a generic chatbot, but bui
 
 ### Validated
 
-(None yet — greenfield repository with [PRD.md](file:///E:/.01-MyDocument/.03-Coding/Chatbot/RAGchatbot-layanan_kemahasiswaan_uinsgd/PRD.md) only)
+- **SETUP-01:** Modular repository structure and separation of concerns — Phase 1.
+- **SETUP-02:** Python 3.13 virtual environment with active, pinned dependencies — Phase 1.
+- **SETUP-03:** `.env`-backed Gemini configuration with a live initialization check — Phase 1.
 
 ### Active
 
@@ -57,4 +59,4 @@ The project's primary value is not wrapping Gemini as a generic chatbot, but bui
 7. **Phase 7 — Finalization:** Bug fixes, comprehensive README, demo & scientific poster preparation.
 
 ---
-*Last updated: 2026-12-13 after initialization from PRD.md*
+*Last updated: 2026-12-15 after Phase 7 finalization*
